@@ -1,0 +1,86 @@
+# This version is for testing your new folder with Gunicorn.
+services:
+  # Frontend Angular Service
+  frontend:
+    build:
+      context: ./hospital-management
+    image: abhi9701/hospital-frontend
+    ports:
+      - "4200:80"
+
+  # API Gateway Service
+  gateway:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+      args:
+        REQUIREMENTS_FILE: ./gateway/requirements.txt
+    image: abhi9701/hospital-gateway
+    ports:
+      - "5000:5000"
+    # UPDATED COMMAND
+    command: gunicorn --bind 0.0.0.0:5000 --chdir ./gateway gateway:app
+    volumes:
+      - ./backend/instance:/app/instance
+    env_file:
+      - ./backend/.env
+
+  # Appointment Service
+  appointment_service:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+      args:
+        REQUIREMENTS_FILE: ./gateway/appointment_service/requirements.txt
+    image: abhi9701/hospital-appointment-service
+    # UPDATED COMMAND
+    command: gunicorn --bind 0.0.0.0:5002 --chdir ./gateway/appointment_service app:app
+    volumes:
+      - ./backend/instance:/app/instance
+    env_file:
+      - ./backend/.env
+
+  # Doctor Service
+  docter_service:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+      args:
+        REQUIREMENTS_FILE: ./gateway/docter_service/requirements.txt
+    image: abhi9701/hospital-docter-service
+    # UPDATED COMMAND
+    command: gunicorn --bind 0.0.0.0:5004 --chdir ./gateway/docter_service app:app
+    volumes:
+      - ./backend/instance:/app/instance
+    env_file:
+      - ./backend/.env
+
+  # Auth Service
+  auth_service:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+      args:
+        REQUIREMENTS_FILE: ./gateway/auth_service/requirements.txt
+    image: abhi9701/hospital-auth-service
+    # UPDATED COMMAND
+    command: gunicorn --bind 0.0.0.0:5001 --chdir ./gateway/auth_service app:app
+    volumes:
+      - ./backend/instance:/app/instance
+    env_file:
+      - ./backend/.env
+
+  # Lab Service
+  lab_service:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+      args:
+        REQUIREMENTS_FILE: ./gateway/lab_service/requirements.txt
+    image: abhi9701/hospital-lab-service
+    # UPDATED COMMAND
+    command: gunicorn --bind 0.0.0.0:5003 --chdir ./gateway/lab_service app:app
+    volumes:
+      - ./backend/instance:/app/instance
+    env_file:
+      - ./backend/.env
